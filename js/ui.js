@@ -540,6 +540,15 @@
     ov.classList.remove('open'); ov.innerHTML = ''; ov.onclick = null;
   };
 
+  // 手牌防裁切：不依赖 safe center（旧版 Android WebView 会回退 center 导致左侧牌负坐标）
+  U.fitHand = function () {
+    const h = document.getElementById('app') && document.querySelector('.hand');
+    if (!h) return;
+    if (h.scrollWidth <= h.clientWidth + 1) h.classList.add('centered');
+    else h.classList.remove('centered');
+    if (h.scrollLeft < 0) h.scrollLeft = 0;
+  };
+
   U.render = function () {
     const S = G.state, run = S.run;
     const app = document.getElementById('app');
@@ -584,6 +593,7 @@
         </div>
       </div></div>`;
     }
+    U.fitHand();
     document.title = '山海绘卷 · 青丘行';
   };
 })(window);
