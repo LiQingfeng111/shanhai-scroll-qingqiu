@@ -123,6 +123,10 @@ G.state.shop = {
 const gold0 = G.state.run.gold;
 const p0 = G.priceFor('common');
 check(Number.isFinite(p0) && p0 > 0, '卡牌价格有效');
+// 折扣叠加回归：古铜铃 20% + 市印 12% = 32% off（而非变成 1 元）
+G.state.run.relics.push('bronze_bell', 'merchant_seal');
+check(G.priceFor('common') === Math.round(48 * 0.68), '遗物折扣正确叠加');
+G.state.run.relics.splice(-2, 2);
 click({ shopCard: '0' });
 check(G.state.run.gold === gold0 - p0, '购买卡牌正确扣费');
 click({ shopCard: '0' });

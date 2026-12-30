@@ -63,10 +63,10 @@
   };
   G.priceFor = function (kind, extra) {
     const run = S.run;
-    const discount = 1 - G.relicHook(run, 'shopPrice', { run });
+    const discount = Math.min(0.6, Math.max(0, G.relicHook(run, 'shopPrice', { run })));
     const arr = M.SHOP_PRICES[kind];
     const base = arr ? arr[M.actIndex(run.act)] : (extra || 50);
-    const val = Math.round(base * discount);
+    const val = Math.round(base * (1 - discount));
     return Number.isFinite(val) ? Math.max(1, val) : base;
   };
 

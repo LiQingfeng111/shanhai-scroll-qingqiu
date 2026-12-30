@@ -13,7 +13,9 @@
   --font: "Noto Serif SC", "Songti SC", "SimSun", "STSong", Georgia, serif;
 }
 * { box-sizing: border-box; }
-html, body { margin: 0; padding: 0; height: 100%; background: #1c1a17; color: var(--ink); font-family: var(--font); }
+html, body { margin: 0; padding: 0; height: 100%; background: #1c1a17; color: var(--ink); font-family: var(--font); overflow-x: hidden; }
+:root { --sat: env(safe-area-inset-top, 0px); --sab: env(safe-area-inset-bottom, 0px); }
+img { max-width: 100%; }
 #app { min-height: 100vh; }
 button { font-family: var(--font); cursor: pointer; }
 .hidden { display: none !important; }
@@ -32,7 +34,7 @@ button { font-family: var(--font); cursor: pointer; }
 }
 .top-bar {
   display: flex; align-items: center; justify-content: space-between; gap: 16px;
-  padding: 10px 24px; background: rgba(36, 32, 28, 0.94); color: var(--paper);
+  padding: calc(10px + var(--sat)) 24px 10px; background: rgba(36, 32, 28, 0.94); color: var(--paper);
   border-bottom: 2px solid var(--gold); position: relative; z-index: 20;
 }
 .top-bar .brand { font-size: 20px; letter-spacing: 3px; font-weight: 700; color: #f6e7c8; }
@@ -123,7 +125,7 @@ button { font-family: var(--font); cursor: pointer; }
 .status-chip { font-size: 11px; padding: 2px 6px; border-radius: 3px; color: #fff; font-weight: 700; text-shadow: 0 1px 2px #000; }
 
 /* 手牌区 */
-.battle-bottom { position: relative; z-index: 3; background: linear-gradient(180deg, rgba(28,24,19,0), rgba(24,20,16,.95) 26%); padding: 10px 20px 16px; }
+.battle-bottom { position: relative; z-index: 3; background: linear-gradient(180deg, rgba(28,24,19,0), rgba(24,20,16,.95) 26%); padding: 10px 20px calc(16px + var(--sab)); }
 .battle-hud { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; color: #f2e3c7; gap: 12px; }
 .energy-orb {
   width: 62px; height: 62px; border-radius: 50%; display: grid; place-items: center;
@@ -286,5 +288,131 @@ button { font-family: var(--font); cursor: pointer; }
 .endless-node { cursor: pointer; transition: opacity .2s; }
 .endless-node.available:hover circle:nth-of-type(2) { stroke-width: 4; }
 .endless-choice.locked { opacity: .45; cursor: not-allowed; }
+.endless-choice-main { display: flex; align-items: center; gap: 12px; }
+.pile-group { display: flex; gap: 8px; align-items: center; }
+
+/* ===== 手机竖屏适配（Capacitor 锁定 portrait） ===== */
+@media (max-width: 900px) {
+  .top-bar { flex-wrap: wrap; padding: calc(8px + var(--sat)) 12px 8px; gap: 8px; }
+  .top-bar .brand { font-size: 16px; letter-spacing: 2px; white-space: nowrap; }
+  .stat-group { flex-wrap: wrap; gap: 6px 10px; width: 100%; font-size: 12px; }
+  .stat { gap: 4px; }
+  .stat b { font-size: 14px; }
+  .hp-bar { width: 68px; height: 10px; }
+  .relic-bar { gap: 3px; }
+  .relic-chip { width: 24px; height: 24px; font-size: 11px; }
+  .btn { padding: 7px 12px; font-size: 13px; }
+  .tag-strip { justify-content: flex-start; flex-wrap: nowrap; overflow-x: auto; padding: 5px 8px; gap: 6px; }
+  .tag-chip { white-space: nowrap; font-size: 11px; }
+
+  .scroll-page.battle-page { display: flex; flex-direction: column; height: 100vh; height: 100dvh; min-height: 0; overflow: hidden; }
+  .battle-stage { flex: 1; min-height: 0; }
+  .battle-field { flex: 1; min-height: 0; padding: 8px 10px; gap: 8px; }
+  .hero-side { width: 96px; gap: 4px; }
+  .hero-portrait { width: 88px; height: 112px; }
+  .unit-name { font-size: 12px; letter-spacing: 1px; }
+  .hp-line { font-size: 11px; }
+  .enemy-row { gap: 10px; overflow-x: auto; justify-content: flex-start; padding: 4px; }
+  .enemy-card { min-width: 112px; padding: 4px; gap: 4px; }
+  .enemy-img { width: 96px; height: 118px; }
+  .bar-wrap { width: 100px; }
+  .status-list { max-width: 110px; }
+  .block-badge { width: 26px; height: 26px; font-size: 12px; bottom: 4px; left: 4px; }
+  .intent { font-size: 11px; padding: 3px 7px; }
+  .battle-log { display: none; }
+
+  .battle-bottom { padding: 6px 8px calc(12px + var(--sab)); }
+  .battle-hud { flex-wrap: wrap; gap: 6px; }
+  .energy-orb { width: 48px; height: 48px; font-size: 15px; }
+  .pile-group { flex-wrap: wrap; gap: 4px; }
+  .pile-btn { padding: 4px 7px; font-size: 11px; white-space: nowrap; }
+  .hand {
+    min-height: 168px; padding: 14px 8px 6px; gap: 6px;
+    overflow-x: auto; justify-content: safe center; -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin; scroll-snap-type: x proximity;
+  }
+  .card { width: 98px; height: 146px; scroll-snap-align: center; }
+  .card-art { height: 58px; }
+  .card-cost { width: 22px; height: 22px; font-size: 12px; top: 4px; left: 4px; }
+  .card-name { font-size: 11px; padding: 3px 3px 1px; }
+  .card-type { font-size: 9px; letter-spacing: 1px; }
+  .card-desc { font-size: 10px; padding: 3px 4px; }
+  .rare-dot { top: 4px; right: 4px; width: 7px; height: 7px; }
+  .card:hover { transform: translateY(-8px) scale(1.03); }
+
+  .title-screen { background-position: 60% center; }
+  .title-content { padding: 24px 20px; max-width: 100%; margin: 0 12px; }
+  .title-content h1 { font-size: 38px; letter-spacing: 6px; }
+  .title-content .sub { font-size: 14px; letter-spacing: 3px; margin-bottom: 18px; }
+  .title-content p { font-size: 13px; line-height: 1.7; margin-bottom: 18px; }
+  .title-actions { gap: 8px; }
+  .title-tier { font-size: 12px; gap: 8px; }
+
+  .map-wrap { padding: 12px 8px 24px; }
+  .map-header h2 { font-size: 20px; }
+  .map-header p { font-size: 12px; }
+  .map-legend { gap: 8px; font-size: 11px; }
+
+  .panel { margin: 12px 8px calc(12px + var(--sab)); padding: 16px 14px; }
+  .panel h2 { font-size: 22px; letter-spacing: 3px; }
+  .panel .lead { font-size: 13px; margin-bottom: 14px; }
+  .panel-grid { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; }
+  .shop-item { padding: 8px 6px; }
+  .shop-item img { height: 76px !important; }
+  .service-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .service-btn { padding: 9px 10px; }
+  .choice { padding: 10px 12px; gap: 10px; }
+  .choice b { font-size: 14px; }
+  .choice small { font-size: 12px; }
+  .event-img { max-height: 160px; }
+  .panel-actions { gap: 8px; }
+
+  .setup-head { gap: 8px; flex-wrap: wrap; }
+  .section-title { font-size: 16px; margin: 16px 0 10px; }
+  .pick-grid { grid-template-columns: 1fr; gap: 8px; }
+  .pick-card { padding: 12px 14px; }
+  .pick-title { font-size: 15px; }
+  .pick-desc { font-size: 12px; }
+  .stats-grid { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .stats-grid b { font-size: 18px; }
+  .ach-grid { grid-template-columns: 1fr; gap: 8px; }
+  .ladder { gap: 4px; }
+  .ladder-step { min-width: 54px; padding: 6px 2px; }
+  .ladder-step span { font-size: 12px; }
+  .history-table { font-size: 12px; display: block; overflow-x: auto; }
+
+  .endless-map-wrap { overflow-x: auto; }
+  .endless-map-svg { min-width: 560px; }
+  .endless-choice-main { gap: 8px; }
+
+  .modal { padding: 16px; max-height: 92vh; }
+  .modal-grid { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 8px; }
+  .end-banner { padding: 40px 14px; }
+  .end-banner h1 { font-size: 32px; letter-spacing: 4px; }
+  .settle-box { font-size: 14px; padding: 10px 12px; }
+  .ico-lg { width: 28px; height: 28px; }
+}
+
+@media (max-width: 360px) {
+  .card { width: 86px; height: 132px; }
+  .card-art { height: 50px; }
+  .card-desc { font-size: 9px; }
+  .hero-side { width: 84px; }
+  .hero-portrait { width: 76px; height: 98px; }
+  .enemy-card { min-width: 98px; }
+  .enemy-img { width: 84px; height: 104px; }
+  .bar-wrap { width: 88px; }
+  .stat-group { gap: 6px 8px; }
+  .service-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-height: 680px) and (max-width: 900px) {
+  .battle-field { min-height: 160px; padding: 4px 8px; }
+  .hero-portrait { height: 88px; width: 70px; }
+  .enemy-img { height: 94px; width: 78px; }
+  .hand { min-height: 140px; padding-top: 8px; }
+  .card { height: 124px; }
+  .card-art { height: 46px; }
+}
 
 

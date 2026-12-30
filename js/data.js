@@ -316,7 +316,7 @@
       hook: 'battleStart', apply: ({ B }) => { B.energy += 1; } },
     { id: 'spirit_spring', name: '灵泉石', desc: '若一回合内未受到伤害，回合结束回复 2 生命。', price: 150,
       hook: 'turnEnd', apply: ({ B, run }) => { if (!B.playerDamagedThisTurn) { run.hp = Math.min(run.maxHp, run.hp + 2); B.log.push('灵泉石：回复 2 生命'); } } },
-    { id: 'bronze_bell', name: '古铜铃', desc: '商店中所有商品价格降低 20%。', price: 140, hook: 'shopPrice', apply: () => 0.8 },
+    { id: 'bronze_bell', name: '古铜铃', desc: '商店中所有商品价格降低 20%。', price: 140, hook: 'shopPrice', apply: () => 0.20 },
     { id: 'bone_flute', name: '骨笛', desc: '击败精英后额外获得 25 金币。', price: 140, hook: 'eliteWin', apply: () => 25 },
     { id: 'moon_mirror', name: '月镜', desc: '每 3 回合获得 5 点护甲。', price: 160,
       hook: 'turnStart', apply: ({ B, run }) => { if (B.turn % 3 === 0) { B.player.block += 5; B.log.push('月镜：获得 5 护甲'); } } },
@@ -337,7 +337,7 @@
     { id: 'jade_armor', name: '古玉甲', desc: '每场战斗开始时获得 8 点护甲。', price: 160,
       hook: 'battleStart', apply: ({ B }) => { B.firstTurnBlock += 8; return 0; } },
     { id: 'merchant_seal', name: '市印', desc: '商店所有价格降低 12%，与古铜铃可叠加。', price: 145,
-      hook: 'shopPrice', apply: () => 0.88 }
+      hook: 'shopPrice', apply: () => 0.12 }
   ];
   GAME.RELIC_MAP = Object.fromEntries(GAME.RELICS.map(r => [r.id, r]));
 

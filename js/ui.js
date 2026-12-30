@@ -170,7 +170,7 @@
         ${e.block > 0 ? `<div class="block-badge">${e.block}</div>` : ''}
       </div>`;
     }).join('');
-    return `<div class="scroll-page">
+    return `<div class="scroll-page battle-page">
       ${U.topBar(run)}
       <div class="battle-stage" style="background-image:url('${U.art(info.bg)}')">
         <div class="battle-log" id="battle-log">${B.log.slice(-10).map(l => `<div>${U.esc(l)}</div>`).join('')}</div>
@@ -187,7 +187,7 @@
         <div class="battle-bottom">
           <div class="battle-hud">
             <div class="energy-orb"><div style="text-align:center">${B.energy}<small>灵力</small></div></div>
-            <div style="display:flex;gap:8px;align-items:center">
+            <div class="pile-group">
               <button class="pile-btn" data-act="pile-draw">抽牌堆 ${B.drawPile.length}</button>
               <button class="pile-btn" data-act="pile-discard">弃牌堆 ${B.discardPile.length}</button>
               <button class="pile-btn" data-act="pile-exhaust">消耗 ${B.exhaustPile.length}</button>
@@ -459,7 +459,7 @@
       const info = NODE[n.type] || NODE.battle;
       const can = avail.includes(i);
       return `<button class="choice endless-choice ${can ? '' : 'locked'}" data-endless-col="${i}" ${can ? '' : 'disabled'}>
-        <div style="display:flex;align-items:center;gap:12px">
+        <div class="endless-choice-main">
           ${U.icon(NODE_ICON[n.type] || 'scroll', 'dark', 'ico-md')}
           <div><b>第 ${layer} 层 · ${info.name}</b><small>${U.esc(ENDLESS_DESC[n.type] || '')}</small></div>
         </div><span>→</span>

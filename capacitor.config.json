@@ -3,6 +3,7 @@
   "appName": "山海绘卷·青丘行",
   "webDir": "www",
   "bundledWebRuntime": false,
+  "screenOrientation": "portrait",
   "android": {
     "allowMixedContent": true
   }
