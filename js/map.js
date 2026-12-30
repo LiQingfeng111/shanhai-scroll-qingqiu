@@ -79,4 +79,75 @@
     }
     return { act, rows: ROWS, nodes, currentId: null, available: nodes.filter(n => n.row === 0).map(n => n.id) };
   };
+
+  // ---------- 镜渊无尽：可无限延展的分层分支 DAG ----------
+  function endlessLayerNodes(seed, layer) {
+    const r = rng((seed ^ Math.imul(layer, 2654435761)) >>> 0);
+    let count, types;
+    if (layer === 1) { count = 3; types = ['battle', 'battle', 'event']; }
+    else if (layer % 10 === 0) { count = 1; types = ['boss']; }
+    else if (layer % 5 === 0) { count = 2; types = ['elite', 'rest']; }
+    else {
+      count = r() < 0.45 ? 2 : 3;
+      types = [];
+      for (let i = 0; i < count; i++) {
+        types.push(pickWeighted({ battle: 46, event: 18, shop: 12, rest: 12, elite: 8, treasure: 4 }, r));
+      }
+      if (!types.includes('battle')) types[0] = 'battle';
+    }
+    return types.map((type, i) => ({
+      id: `L${layer}_${i}`, layer, col: i, count, type,
+      x: (i + 1) / (count + 1), y: 0, next: [], visited: false
+    }));
+  }
+  G.endlessLayerNodes = endlessLayerNodes;
+
+  // 计算 layer -> layer+1 的边，保证下一层所有节点都有入边（全可达）
+  function endlessEdges(seed, layer, cur, nxt) {
+    const r = rng((seed ^ Math.imul(layer, 40503) ^ 0x9e3779b9) >>> 0);
+    const incoming = new Set();
+    for (let i = 0; i < cur.length; i++) {
+      cur[i].next = [];
+      const a = i % nxt.length;
+      cur[i].next.push(a); incoming.add(a);
+      if (nxt.length > 1 && r() < 0.55) {
+        const b = (i + 1) % nxt.length;
+        if (b !== a) { cur[i].next.push(b); incoming.add(b); }
+      }
+    }
+    for (let j = 0; j < nxt.length; j++) {
+      if (!incoming.has(j)) {
+        const from = j % cur.length;
+        if (!cur[from].next.includes(j)) cur[from].next.push(j);
+      }
+    }
+    return cur;
+  }
+  G.endlessEdges = endlessEdges;
+
+  // 生成包含当前层前后共 count 层的可视窗口；path 为已选节点 [{layer,col,type}]
+  G.endlessWindow = function (seed, currentLayer, count, path) {
+    const from = Math.max(1, currentLayer - 2);
+    const to = currentLayer + count - 3;
+    const layers = [];
+    const visited = new Set((path || []).map(p => p.layer + ':' + p.col));
+    for (let L = from; L <= to; L++) {
+      const nodes = endlessLayerNodes(seed, L);
+      nodes.forEach(n => { n.visited = visited.has(L + ':' + n.col); });
+      layers.push({ layer: L, nodes });
+    }
+    for (let i = 0; i < layers.length - 1; i++) {
+      endlessEdges(seed, layers[i].layer, layers[i].nodes, layers[i + 1].nodes);
+    }
+    return { from, to, currentLayer, layers };
+  };
+
+  // 当前层可选节点下标
+  G.endlessAvailable = function (seed, currentLayer, fromCol) {
+    const cur = endlessLayerNodes(seed, currentLayer);
+    if (currentLayer === 1 || fromCol == null) return cur.map((_, i) => i);
+    const prev = endlessLayerNodes(seed, currentLayer - 1);
+    endlessEdges(seed, currentLayer - 1, prev, cur);
+    return prev[fromCol] ? prev[fromCol].next.slice() : cur.map((_, i) => i);
+  };
 })(window);

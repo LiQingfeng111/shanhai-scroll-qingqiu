@@ -268,3 +268,23 @@ button { font-family: var(--font); cursor: pointer; }
 .settle-box .promote { color: #ffd98a; font-weight: 700; letter-spacing: 2px; }
 .end-banner .panel-actions .btn.ghost { color: #f6e7c8; }
 
+/* 开源小图标 */
+.ico { display: inline-block; vertical-align: middle; width: 16px; height: 16px; object-fit: contain; margin-right: 4px; }
+.ico-xs { width: 14px; height: 14px; margin-right: 3px; }
+.ico-sm { width: 18px; height: 18px; margin-right: 2px; }
+.ico-md { width: 30px; height: 30px; margin-right: 0; }
+.ico-lg { width: 36px; height: 36px; margin-right: 2px; }
+.ico-brand { width: 28px; height: 28px; margin-right: 8px; }
+.btn .ico, .tag-chip .ico, .status-chip .ico { vertical-align: -2px; }
+.status-chip { display: inline-flex; align-items: center; gap: 2px; }
+.top-bar .brand { display: inline-flex; align-items: center; }
+.map-header h2 { display: inline-flex; align-items: center; gap: 8px; }
+.setup-head h2 { margin: 0; }
+.endless-panel { max-width: 920px; }
+.endless-map-wrap { background: rgba(247,238,219,.6); border: 1px solid var(--line); border-radius: 8px; box-shadow: var(--shadow); overflow: hidden; }
+.endless-map-svg { width: 100%; height: auto; display: block; }
+.endless-node { cursor: pointer; transition: opacity .2s; }
+.endless-node.available:hover circle:nth-of-type(2) { stroke-width: 4; }
+.endless-choice.locked { opacity: .45; cursor: not-allowed; }
+
+

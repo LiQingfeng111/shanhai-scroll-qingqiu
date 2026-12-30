@@ -43,7 +43,7 @@ function click(attrs) {
         '[data-reward-card]': 'rewardCard', '[data-shop-card]': 'shopCard',
         '[data-shop-relic]': 'shopRelic', '[data-pick-index]': 'pickIndex',
         '[data-destiny]': 'destiny', '[data-relic]': 'relic',
-        '[data-endless-choice]': 'endlessChoice'
+        '[data-endless-col]': 'endlessCol'
       };
       const key = map[sel];
       return key && attrs[key] !== undefined ? this : null;
@@ -138,10 +138,20 @@ check(G.state.view === 'setup' && G.state.setup.mode === 'endless', '镜渊定�
 click({ act: 'pick-destiny', destiny: G.state.setup.destinies[0] });
 click({ act: 'pick-relic', relic: G.state.setup.relics[0] });
 click({ act: 'begin-run' });
-check(G.state.view === 'endless' && G.state.run.mode === 'endless', '进入镜渊选择层');
-check(G.state.endlessChoices.length >= 1 && els.app.innerHTML.includes('收手归丘'), '镜渊分支与收手按钮渲染');
-click({ endlessChoice: '0' });
-check(['battle', 'shop', 'event', 'rest', 'treasure'].includes(G.state.view), '镜渊节点可进入');
+check(G.state.view === 'endless' && G.state.run.mode === 'endless', '进入镜渊路线图');
+check(els.app.innerHTML.includes('endless-map-svg') && els.app.innerHTML.includes('收手归丘'), '镜渊分支路线图与收手按钮渲染');
+check(G.endlessAvailable(G.state.run.seed, 1, null).length === 3, '镜渊首层 3 个分支');
+// 检验 25 层 DAG 全可达
+for (let L = 1; L < 25; L++) {
+  const a = G.endlessLayerNodes(G.state.run.seed, L);
+  const b = G.endlessLayerNodes(G.state.run.seed, L + 1);
+  G.endlessEdges(G.state.run.seed, L, a, b);
+  const hit = new Set(a.flatMap(n => n.next));
+  check(hit.size === b.length, `镜渊第 ${L}→${L + 1} 层全可达`);
+}
+click({ endlessCol: '0' });
+check(['battle', 'shop', 'event', 'rest', 'treasure'].includes(G.state.view), '镜渊路线节点可进入');
+check(G.state.run.floor === 1 && G.state.run.endlessLayer === 2 && G.state.run.endlessPath.length === 1, '镜渊进度推进');
 G.state.view = 'endless';
 click({ act: 'endless-retire' });
 check(G.state.view === 'ending' && G.state.settleInfo.gain > 0, '收手结算段位分');

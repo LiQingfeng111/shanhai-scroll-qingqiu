@@ -5,8 +5,8 @@ const path = require('path');
 const ROOT = path.resolve(__dirname, '..');
 const OUT = path.join(ROOT, 'www');
 const FILES = ['index.html', 'css/style.css', 'js/data.js', 'js/map.js', 'js/meta.js', 'js/engine.js', 'js/ui.js', 'js/main.js'];
-const DIRS = ['art/cards', 'art/enemies', 'art/backgrounds', 'art/hero_frames'];
-const EXTRA = ['art/route_test2/generated.png'];
+const DIRS = ['art/cards', 'art/enemies', 'art/backgrounds', 'art/hero_frames', 'art/icons/light', 'art/icons/dark', 'art/icons/cinnabar'];
+const EXTRA = ['art/route_test2/generated.png', 'art/icons/CREDITS.md'];
 
 function copyFile(rel) {
   const src = path.join(ROOT, rel);
@@ -21,7 +21,7 @@ EXTRA.forEach(copyFile);
 for (const dir of DIRS) {
   const abs = path.join(ROOT, dir);
   for (const name of fs.readdirSync(abs)) {
-    if (name.endsWith('.png')) copyFile(path.join(dir, name));
+    if (name.endsWith('.png') || name.endsWith('.svg')) copyFile(path.join(dir, name));
   }
 }
 console.log('packed www/:', fs.readdirSync(OUT).join(', '));

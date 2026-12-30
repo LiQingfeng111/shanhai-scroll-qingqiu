@@ -202,28 +202,32 @@
       deck: G.STARTER_DECK.slice(), relics, removals: 0, permanentStrength: 0,
       streak: 0, settled: false,
       map: su.mode === 'story' ? G.generateMap(1, seed) : null,
+      endlessLayer: 1, endlessFrom: null, endlessPath: [],
       stats: { battlesWon: 0, cardsPlayed: 0, elitesKilled: 0, bossesKilled: 0 }
     };
     S.battle = null; S.shop = null; S.event = null; S.reward = null;
     S.ending = null; S.settleInfo = null; S.targetUid = null; S.selectedHandIndex = null;
-    S.endlessChoices = su.mode === 'endless' ? rollEndlessChoices() : null;
+    S.endlessChoices = null;
     S.view = su.mode === 'endless' ? 'endless' : 'map';
     S.setup = null;
     render();
   }
 
-  function rollEndlessChoices() {
-    const layer = S.run.floor + 1;
-    if (layer % 10 === 0) return [{ type: 'boss', label: '镜渊首领', icon: '首领' }];
-    const rr = G.rng(S.run.seed + layer * 31337);
-    const pool = ['battle', 'battle', 'event', 'shop', 'rest', 'elite'];
-    if (layer % 5 === 0) return [{ type: 'elite', label: '镜渊精英', icon: '精英' }, { type: 'rest', label: '镜边营火', icon: '营火' }];
-    const out = [];
-    while (out.length < 3) { const t = G.pick(pool, rr); if (!out.includes(t)) out.push(t); }
-    return out.map(type => ({ type, label: U.NODE[type].name, icon: U.NODE[type].icon }));
+  // ---------- 节点进入 ----------
+  function enterEndlessNode(col) {
+    const run = S.run;
+    const layer = run.endlessLayer || 1;
+    const avail = G.endlessAvailable(run.seed, layer, run.endlessFrom);
+    if (!avail.includes(col)) { U.toast('只能前往与当前路线相连的节点'); return; }
+    const node = G.endlessLayerNodes(run.seed, layer)[col];
+    run.endlessPath.push({ layer, col, type: node.type });
+    run.endlessFrom = col;
+    run.endlessLayer = layer + 1;
+    run.floor = layer;
+    run.act = ((layer - 1) % 3) + 1;
+    enterNode(node, true);
   }
 
-  // ---------- 节点进入 ----------
   function enterNode(node, fromEndless) {
     const run = S.run;
     if (!fromEndless) {
@@ -231,9 +235,6 @@
       run.map.available = node.next.slice();
       node.visited = true;
       run.floor = node.row + 1;
-    } else {
-      run.floor++;
-      run.act = ((run.floor - 1) % 3) + 1;
     }
     S.selectedHandIndex = null;
     S.reward = null; S.shop = null; S.event = null;
@@ -299,7 +300,6 @@
   function leaveNode() {
     const run = S.run;
     if (run.mode === 'endless') {
-      S.endlessChoices = rollEndlessChoices();
       S.view = 'endless';
       render();
       return;
@@ -429,10 +429,9 @@
       else U.toast('只能前往发光的可达节点');
       return;
     }
-    const endEl = t.closest('[data-endless-choice]');
+    const endEl = t.closest('[data-endless-col]');
     if (endEl && S.view === 'endless') {
-      const choice = S.endlessChoices[+endEl.dataset.endlessChoice];
-      enterNode({ type: choice.type, id: 1000 + S.run.floor }, true);
+      enterEndlessNode(+endEl.dataset.endlessCol);
       return;
     }
     if (act === 'endless-retire' && S.view === 'endless') {

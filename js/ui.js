@@ -26,6 +26,17 @@
   U.esc = function (s) {
     return String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   };
+  // 开源图标（game-icons.net，CC-BY 3.0，见 art/icons/CREDITS.md）
+  U.iconPath = function (name, tone = 'dark') { return `art/icons/${tone}/${name}.svg`; };
+  U.icon = function (name, tone = 'dark', cls = '') {
+    return `<img class="ico ${cls}" src="${U.iconPath(name, tone)}" alt="" onerror="this.style.display='none'" />`;
+  };
+  // 节点类型 -> 图标名
+  const NODE_ICON = {
+    battle: 'sword', elite: 'elite', boss: 'boss', event: 'event',
+    shop: 'shop', rest: 'rest', treasure: 'treasure'
+  };
+  U.NODE_ICON = NODE_ICON;
 
   U.toast = function (msg) {
     const el = document.getElementById('toast');
@@ -75,10 +86,10 @@
     const M = G.META;
     const dest = M.DESTINY_MAP[run.destiny];
     const affixes = (run.affixes || []).map(id => M.AFFIX_MAP[id]).filter(Boolean);
-    const chip = (name, desc, kind) =>
-      `<span class="tag-chip tag-${kind || 'boon'}" title="${U.esc(desc)}">${U.esc(name)}</span>`;
-    return [dest ? chip('命·' + dest.name, dest.desc, 'destiny') : '']
-      .concat(affixes.map(a => chip(a.name, a.desc, a.kind)))
+    const chip = (name, desc, kind, ico) =>
+      `<span class="tag-chip tag-${kind || 'boon'}" title="${U.esc(desc)}">${U.icon(ico || 'boon', 'light', 'ico-xs')}${U.esc(name)}</span>`;
+    return [dest ? chip('命·' + dest.name, dest.desc, 'destiny', 'destiny') : '']
+      .concat(affixes.map(a => chip(a.name, a.desc, a.kind, a.kind === 'bane' ? 'bane' : 'boon')))
       .join('');
   };
 
@@ -91,16 +102,19 @@
     const M = G.META;
     const tier = M.TIER_MAP[run.tier] || M.tierOf(G.state.profile.rankPoints);
     const modeTag = run.mode === 'endless' ? '镜渊无尽' : '三幕主线';
+    const floorText = run.mode === 'endless'
+      ? `镜渊 · 第 ${run.floor} 层`
+      : `${modeTag} · 第 ${run.act} 幕 · ${run.floor} 层`;
     return `<div class="top-bar">
-      <div class="brand">山海绘卷<span>·</span>青丘行</div>
+      <div class="brand">${U.icon('fox', 'light', 'ico-brand')}山海绘卷<span>·</span>青丘行</div>
       <div class="stat-group">
         <div class="stat"><span class="tier-badge tier-${tier.id}">${U.esc(tier.name)}</span></div>
-        <div class="stat">${modeTag} · 第 ${run.act} 幕 · ${run.floor} 层</div>
-        <div class="stat">生命 <div class="hp-bar"><div class="hp-fill" style="width:${hpPct}%"></div></div> <b>${run.hp}/${run.maxHp}</b></div>
-        <div class="stat">金币 <b>¥${run.gold}</b></div>
-        <div class="stat">牌组 <b>${run.deck.length}</b></div>
+        <div class="stat">${floorText}</div>
+        <div class="stat">${U.icon('heart', 'light', 'ico-sm')}<div class="hp-bar"><div class="hp-fill" style="width:${hpPct}%"></div></div> <b>${run.hp}/${run.maxHp}</b></div>
+        <div class="stat">${U.icon('gold', 'light', 'ico-sm')}<b>¥${run.gold}</b></div>
+        <div class="stat">${U.icon('deck', 'light', 'ico-sm')}<b>${run.deck.length}</b></div>
         <div class="relic-bar">${relics}</div>
-        <button class="btn" data-act="view-deck">查看牌组</button>
+        <button class="btn" data-act="view-deck">${U.icon('scroll', 'dark', 'ico-xs')}牌组</button>
       </div>
     </div>
     <div class="tag-strip">${U.runTags(run)}</div>`;
@@ -125,7 +139,7 @@
   function statusChips(unit) {
     const meta = G.CONFIG.STATUS_META;
     return Object.entries(unit.statuses || {}).filter(([k, v]) => v > 0 && meta[k]).map(([k, v]) =>
-      `<span class="status-chip" style="background:${meta[k].color}" title="${U.esc(meta[k].name)}：${U.esc(meta[k].desc)}">${meta[k].icon} ${v}</span>`
+      `<span class="status-chip" style="background:${meta[k].color}" title="${U.esc(meta[k].name)}：${U.esc(meta[k].desc)}">${U.icon(k, 'light', 'ico-xs')}${meta[k].icon} ${v}</span>`
     ).join('');
   }
 
@@ -203,17 +217,18 @@
       const avail = map.available.includes(n.id);
       const visited = n.visited;
       const isCur = n.id === map.currentId;
+      const r = n.type === 'boss' ? 24 : 18, sz = n.type === 'boss' ? 28 : 22;
       return `<g class="map-node ${avail ? 'available' : ''}" data-node="${n.id}" opacity="${avail || visited || isCur ? 1 : .55}">
-        <circle cx="${p.x}" cy="${p.y}" r="${n.type === 'boss' ? 24 : 18}" fill="${info.color}" stroke="${isCur ? '#f6e7c8' : '#3a2e22'}" stroke-width="${isCur ? 4 : 2}" />
-        <text x="${p.x}" y="${p.y + 5}" text-anchor="middle" fill="#fff3dc" font-size="${n.type === 'boss' || n.type === 'elite' ? 11 : 14}" font-weight="700">${info.icon}</text>
-        <text x="${p.x}" y="${p.y + 32}" text-anchor="middle" fill="#4b3e2f" font-size="10">${info.name}</text>
+        <circle cx="${p.x}" cy="${p.y}" r="${r}" fill="${info.color}" stroke="${isCur ? '#f6e7c8' : '#3a2e22'}" stroke-width="${isCur ? 4 : 2}" />
+        <image href="${U.iconPath(NODE_ICON[n.type] || 'scroll', 'light')}" x="${p.x - sz / 2}" y="${p.y - sz / 2}" width="${sz}" height="${sz}" />
+        <text x="${p.x}" y="${p.y + r + 14}" text-anchor="middle" fill="#4b3e2f" font-size="10">${info.name}</text>
       </g>`;
     }).join('');
     return `<div class="scroll-page">
       ${U.topBar(run)}
       <div class="map-wrap">
         <div class="map-header">
-          <h2>${U.esc(G.ACT_INFO[run.act - 1].name)}</h2>
+          <h2>${U.icon('map', 'dark', 'ico-lg')}${U.esc(G.ACT_INFO[run.act - 1].name)}</h2>
           <p>${U.esc(G.ACT_INFO[run.act - 1].desc)}　·　选择发光的节点继续前行</p>
         </div>
         <svg class="map-svg" viewBox="0 0 ${W} ${H}">${edges}${nodes}</svg>
@@ -237,7 +252,7 @@
       const rel = G.RELIC_MAP[item.id];
       const p = G.priceFor('relic');
       return `<div class="shop-item" data-shop-relic="${i}" style="cursor:${item.sold ? 'default' : 'pointer'};opacity:${item.sold ? .35 : 1}">
-        <div style="font-size:36px;color:#a8322a">✦</div>
+        <div>${U.icon('relic', 'dark', 'ico-md')}</div>
         <div style="font-weight:700">${U.esc(rel.name)}</div>
         <div style="font-size:11px;color:#5a5146;min-height:36px">${U.esc(rel.desc)}</div>
         <div class="price">${item.sold ? '已售出' : '¥' + p}</div>
@@ -250,7 +265,7 @@
       </button>`;
     };
     return `<div class="scroll-page">${U.topBar(run)}<div class="panel">
-      <h2>山海集市</h2>
+      <div class="setup-head">${U.icon('shop', 'dark', 'ico-lg')}<h2>山海集市</h2></div>
       <p class="lead">第 ${run.act} 幕货价，雾中商贩摆出符箓与古物，货物与服务售出即不可退换。</p>
       <div class="panel-grid">${cards}</div>
       <div class="panel-grid">${relics}</div>
@@ -337,10 +352,10 @@
       <h1>山海绘卷</h1><div class="sub">青 丘 行 · 九 尾 狐 的 三 幕 试 炼</div>
       <p>你是青丘白狐，携狐火与灵尾踏入山海。三幕险途，分支抉择，构筑属于你的符牌；通关后可入「镜渊」无尽爬塔，段位随战绩晋升，每局命格与天象皆不相同。</p>
       <div class="title-actions">
-        ${hasSave ? '<button class="btn primary" data-act="continue">继续上次旅程</button>' : ''}
-        <button class="btn ${hasSave ? '' : 'primary'}" data-act="new-run">开启主线三幕</button>
-        <button class="btn" data-act="new-endless">镜渊无尽</button>
-        <button class="btn ghost" data-act="show-profile">战绩与成就</button>
+        ${hasSave ? `<button class="btn primary" data-act="continue">${U.icon('scroll', 'dark', 'ico-xs')}继续上次旅程</button>` : ''}
+        <button class="btn ${hasSave ? '' : 'primary'}" data-act="new-run">${U.icon('map', 'dark', 'ico-xs')}开启主线三幕</button>
+        <button class="btn" data-act="new-endless">${U.icon('mirror', 'dark', 'ico-xs')}镜渊无尽</button>
+        <button class="btn ghost" data-act="show-profile">${U.icon('hourglass', 'light', 'ico-xs')}战绩与成就</button>
         <button class="btn ghost" data-act="title-info">玩法说明</button>
       </div>
       <div class="title-meta">累计 ${p.totalRuns} 局 · ${p.totalWins} 次通关 · 最深镜渊 ${p.bestEndless} 层 · 成就 ${p.achievements.length}/${M.ACHIEVEMENTS.length}</div>
@@ -365,6 +380,7 @@
     }).join('');
     return `<div class="scroll-page"><div class="panel setup-panel">
       <div class="setup-head">
+        ${U.icon(isEndless ? 'mirror' : 'fox', 'dark', 'ico-lg')}
         <span class="tier-badge tier-${tier.id}">${U.esc(tier.name)}</span>
         <h2>${isEndless ? '镜渊 · 启程前定命' : '青丘 · 启程前定命'}</h2>
       </div>
@@ -382,17 +398,84 @@
     </div></div>`;
   };
 
+  const ENDLESS_DESC = {
+    battle: '常规妖物，稳步积累',
+    elite: '强敌当前，胜利奖励更丰',
+    boss: '每十层镇守的镜渊首领，击败可得遗物',
+    event: '山海奇遇，祸福难料',
+    shop: '补给符牌、遗物与集市服务',
+    rest: '回复生命或淬炼符牌',
+    treasure: '匣中遗物或金币'
+  };
+
   U.endless = function (S) {
-    const run = S.run, layer = run.floor + 1;
-    const choices = (S.endlessChoices || []).map((c, i) => {
-      const info = NODE[c.type] || { name: c.label, icon: '镜' };
-      return `<button class="choice" data-endless-choice="${i}">
-        <div><b>${info.icon} · ${U.esc(c.label || info.name)}</b><small>${U.esc(c.type === 'boss' ? '镜渊首领，每十层镇守一次，击败可得遗物' : c.type === 'elite' ? '强敌当前，胜利奖励更丰' : c.type === 'shop' ? '补给符牌、遗物与集市服务' : c.type === 'rest' ? '回复生命或淬炼符牌' : c.type === 'event' ? '山海奇遇，祸福难料' : '常规妖物，稳步积累')}</small></div><span>→</span>
+    const run = S.run, layer = run.endlessLayer || 1;
+    const win = G.endlessWindow(run.seed, layer, 6, run.endlessPath || []);
+    const avail = G.endlessAvailable(run.seed, layer, run.endlessFrom);
+    const W = 820, rowH = 126, padX = 120, padRight = 46, padTop = 60, padBottom = 56;
+    const H = padTop + padBottom + (win.layers.length - 1) * rowH;
+    const pos = (n, idx) => ({ x: padX + n.x * (W - padX - padRight), y: H - padBottom - idx * rowH });
+    const curIdx = win.layers.findIndex(l => l.layer === layer);
+    const curN = win.layers[curIdx] ? win.layers[curIdx].nodes : [];
+
+    const edges = win.layers.slice(0, -1).map((L, i) => L.nodes.flatMap(a => {
+      const pa = pos(a, i);
+      return a.next.map(tcol => {
+        const b = win.layers[i + 1].nodes[tcol];
+        if (!b) return '';
+        const pb = pos(b, i + 1);
+        const active = (a.visited && b.visited) || (a.visited && b.layer === layer && avail.includes(b.col));
+        return `<path d="M${pa.x},${pa.y} C${pa.x},${(pa.y + pb.y) / 2} ${pb.x},${(pa.y + pb.y) / 2} ${pb.x},${pb.y}"
+          fill="none" stroke="${active ? '#a8322a' : 'rgba(80,64,45,.32)'}" stroke-width="${active ? 3 : 1.6}"
+          ${active ? 'stroke-dasharray="6 4"' : ''} />`;
+      });
+    }).join('')).join('');
+
+    const nodes = win.layers.map((L, i) => L.nodes.map(n => {
+      const p = pos(n, i), info = NODE[n.type] || NODE.battle;
+      const isCur = n.layer === layer, canPick = isCur && avail.includes(n.col);
+      const r = n.type === 'boss' ? 26 : 20, sz = n.type === 'boss' ? 30 : 24;
+      const ico = n.type === 'boss' && run.mode === 'endless' ? 'mirror' : (NODE_ICON[n.type] || 'scroll');
+      const op = canPick || n.visited || isCur ? 1 : (L.layer < layer ? .32 : .5);
+      return `<g class="endless-node ${canPick ? 'available' : ''} ${n.visited ? 'visited' : ''}"
+        data-endless-col="${n.col}" opacity="${op}">
+        ${canPick ? `<circle cx="${p.x}" cy="${p.y}" r="${r + 7}" fill="none" stroke="#a8322a" stroke-width="2" stroke-dasharray="4 3" />` : ''}
+        ${n.visited ? `<circle cx="${p.x}" cy="${p.y}" r="${r + 5}" fill="none" stroke="#b8893c" stroke-width="3" />` : ''}
+        <circle cx="${p.x}" cy="${p.y}" r="${r}" fill="${info.color}" stroke="${isCur ? '#f6e7c8' : '#3a2e22'}" stroke-width="${isCur ? 3 : 2}" />
+        <image href="${U.iconPath(ico, 'light')}" x="${p.x - sz / 2}" y="${p.y - sz / 2}" width="${sz}" height="${sz}" />
+        <text x="${p.x}" y="${p.y + r + 15}" text-anchor="middle" fill="#4b3e2f" font-size="10">${info.name}</text>
+      </g>`;
+    }).join('')).join('');
+
+    const labels = win.layers.map((L, i) => {
+      const y = H - padBottom - i * rowH;
+      const mark = L.layer % 10 === 0 ? ' · 首领' : L.layer % 5 === 0 ? ' · 精英' : '';
+      return `<text x="28" y="${y + 4}" fill="${L.layer === layer ? '#a8322a' : '#6a5b48'}" font-size="13" font-weight="${L.layer === layer ? 700 : 400}">第 ${L.layer} 层${mark}</text>`;
+    }).join('');
+    const bandY = H - padBottom - curIdx * rowH - 34;
+    const band = curIdx >= 0 ? `<rect x="10" y="${bandY}" width="${W - 20}" height="68" rx="10" fill="rgba(168,50,42,.07)" stroke="rgba(168,50,42,.28)" stroke-dasharray="5 4" />` : '';
+
+    const choices = curN.map((n, i) => {
+      const info = NODE[n.type] || NODE.battle;
+      const can = avail.includes(i);
+      return `<button class="choice endless-choice ${can ? '' : 'locked'}" data-endless-col="${i}" ${can ? '' : 'disabled'}>
+        <div style="display:flex;align-items:center;gap:12px">
+          ${U.icon(NODE_ICON[n.type] || 'scroll', 'dark', 'ico-md')}
+          <div><b>第 ${layer} 层 · ${info.name}</b><small>${U.esc(ENDLESS_DESC[n.type] || '')}</small></div>
+        </div><span>→</span>
       </button>`;
     }).join('');
-    return `<div class="scroll-page">${U.topBar(run)}<div class="panel">
-      <h2>镜渊 · 第 ${layer} 层</h2>
-      <p class="lead">镜中复有镜，渊下再无底。每深入一层妖气渐盛，金币与战利品亦随之丰厚；随时收手可结算本局段位分与战绩。</p>
+
+    return `<div class="scroll-page">${U.topBar(run)}<div class="panel endless-panel">
+      <div class="setup-head">
+        ${U.icon('mirror', 'dark', 'ico-lg')}
+        <h2>镜渊 · 第 ${layer} 层</h2>
+      </div>
+      <p class="lead">镜中复有镜，渊下再无底。沿着发光的分支前行，每十层镇守首领；妖气渐盛，金币与战利品亦随之丰厚，随时可收手结算。</p>
+      <div class="endless-map-wrap">
+        <svg class="endless-map-svg" viewBox="0 0 ${W} ${H}">${band}${labels}${edges}${nodes}</svg>
+      </div>
+      <h3 class="section-title">当前层可选分支</h3>
       <div class="choice-list">${choices}</div>
       <div class="panel-actions">
         <button class="btn" data-act="endless-retire">收手归丘（结算本局）</button>
@@ -417,7 +500,7 @@
       <td>+${h.gain}</td>
     </tr>`).join('') : '<tr><td colspan="5" style="text-align:center;color:#8b7f6f">尚无战绩，启程后自动记录</td></tr>';
     return `<div class="scroll-page"><div class="panel profile-panel">
-      <div class="setup-head"><span class="tier-badge tier-${tier.id}">${U.esc(tier.name)}</span><h2>战绩 · 段位 · 成就</h2></div>
+      <div class="setup-head">${U.icon('hourglass', 'dark', 'ico-lg')}<span class="tier-badge tier-${tier.id}">${U.esc(tier.name)}</span><h2>战绩 · 段位 · 成就</h2></div>
       <p class="lead">段位只作称号与难度刻度，不锁内容。当前排位 ${p.rankPoints}${next ? `，距「${next.name}」还差 ${next.min - p.rankPoints} 分` : '，已达最高段位'}。</p>
       <div class="rank-progress"><div class="rank-fill" style="width:${pct}%"></div></div>
       <div class="ladder">${ladder}</div>
