@@ -11,3 +11,4 @@ android/
 *.miora
 .DS_Store
 Thumbs.db
+release/
