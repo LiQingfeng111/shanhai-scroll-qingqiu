@@ -1,0 +1,35 @@
+{
+  "schema": "forge-frame-selection/v2",
+  "status": "accepted",
+  "sourceDirectory": "clean_hurt",
+  "start": 0,
+  "endExclusive": 3,
+  "sourceFiles": [
+    "clean_000.png",
+    "clean_001.png",
+    "clean_002.png"
+  ],
+  "sourceHashes": [
+    "90ae8308d661a26e922047b34e24258652e686a30cabef6452f630c40d29ac26",
+    "f6505f830122d76a1e0dc22387821f7245c72a9ab3233d59e3dbc7adec5a495a",
+    "0a96e5f16686813d874d64d0333b92ca45c33c0f3ddbb089dacbb8f4c502f59b"
+  ],
+  "sourceIndices": [
+    0,
+    1,
+    2
+  ],
+  "durations_ms": [
+    110,
+    110,
+    200
+  ],
+  "loopPolicy": "oneshot",
+  "events": [
+    {
+      "atMs": 0,
+      "name": "hit"
+    }
+  ],
+  "selectionMethod": "manual-key-pose"
+}

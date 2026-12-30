@@ -1,0 +1,90 @@
+{
+  "schemaVersion": 2,
+  "provider": "openai",
+  "kind": "image",
+  "route": "rest",
+  "apiBase": "https://aiacc.space/v1",
+  "endpoint": "https://aiacc.space/v1/images/generations",
+  "requestedModel": "gpt-image-2.5-sunburst",
+  "options": {
+    "model": "gpt-image-2.5-sunburst",
+    "n": 1,
+    "output_format": "png",
+    "size": "1024x1024"
+  },
+  "promptSha256": "61ee4da5d9e308b0a6c8ca0a905341301ca713dbc9e1dc88038c9b6902086af6",
+  "references": [],
+  "lastFrame": null,
+  "keyEnv": "OPENAI_API_KEY",
+  "paidRequests": 1,
+  "automaticPostRetries": 0,
+  "outDir": "E:\\桌面\\游戏\\shanhai-card-game\\art\\route_test2",
+  "execution": "execute",
+  "capability": {
+    "verifiedAt": "2026-10-06",
+    "docs": [
+      "https://developers.openai.com/api/docs/models/gpt-image-2.5-sunburst"
+    ],
+    "async": false
+  },
+  "pricing": {
+    "unit": "output_image",
+    "quantity": 1,
+    "qualifiers": {
+      "quality": null,
+      "size": "1024x1024"
+    },
+    "inputs": null,
+    "note": "input image and text tokens are not included"
+  },
+  "fingerprint": "9bda8e343e6d03458c0b2c472596db8e7a52775b3d56681b1a28ce0da50e6a09",
+  "estimate": {
+    "usd": null,
+    "currency": "USD",
+    "basis": "unpriced: no verified price row for openai/gpt-image-2.5-sunburst output_image(size=1024x1024); known rows: output_image(quality=high,size=1024x1024) 0.0527; output_image(quality=low,size=1024x1024) 0.0059; output_image(quality=max,size=1024x1024) 0.2107; output_image(quality=medium,size=1024x1024) 0.0132; output_image(quality=xhigh,size=1024x1024) 0.0937",
+    "pricesVersion": "2026-12-27",
+    "items": []
+  },
+  "consent": {
+    "provider": "openai",
+    "model": "gpt-image-2.5-sunburst",
+    "calls": 1,
+    "estimateUsd": null,
+    "apiHost": "aiacc.space"
+  },
+  "status": "done",
+  "clientRequestId": "1a467b79a45943439de02b2b210fdae0",
+  "receipt": {
+    "startedAt": "2026-12-30T06:52:48.954Z",
+    "submittedAt": "2026-12-30T06:52:48.965Z",
+    "completedAt": "2026-12-30T06:53:30.222Z",
+    "wallMs": 41269,
+    "providerMs": 27925,
+    "attempt": 2,
+    "purpose": "route_media image",
+    "toolVersion": "generate_media/1.2.1",
+    "outcomeCode": "ok"
+  },
+  "ledger": {
+    "projectDir": "E:\\桌面\\游戏\\shanhai-card-game",
+    "reservationId": "ae7d4637a9724d57b3f10037137bb209",
+    "status": "done"
+  },
+  "artifact": {
+    "path": "generated.png",
+    "bytes": 2635691,
+    "sha256": "8ed8acc2144e0189fdfd11eb01ab911b56dc2ead8f208ae32560ab0bc5d49c66",
+    "size": [
+      1024,
+      1024
+    ],
+    "format": "PNG",
+    "hasAlphaChannel": false
+  },
+  "returnedModel": "gpt-image-2.5-sunburst",
+  "providerUsage": {
+    "input_tokens": 0,
+    "output_tokens": 1000,
+    "total_tokens": 1000
+  }
+}

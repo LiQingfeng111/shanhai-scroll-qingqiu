@@ -1,0 +1,17 @@
+{
+  "name": "shanhai-scroll-qingqiu",
+  "version": "1.0.0",
+  "private": true,
+  "description": "山海绘卷·青丘行 — 三幕 Roguelike 回合制卡牌游戏",
+  "scripts": {
+    "pack": "node tools/pack_www.js",
+    "android:add": "npm run pack && npx cap add android",
+    "android:sync": "npm run pack && npx cap sync android",
+    "android:open": "npx cap open android"
+  },
+  "devDependencies": {
+    "@capacitor/android": "^7.4.0",
+    "@capacitor/cli": "^7.4.0",
+    "@capacitor/core": "^7.4.0"
+  }
+}

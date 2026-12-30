@@ -1,0 +1,30 @@
+{
+  "schema": "forge-frame-selection/v2",
+  "status": "accepted",
+  "sourceDirectory": "clean_idle",
+  "start": 0,
+  "endExclusive": 3,
+  "sourceFiles": [
+    "clean_000.png",
+    "clean_001.png",
+    "clean_002.png"
+  ],
+  "sourceHashes": [
+    "2ff60026c38d6e97fa1ace11eef79febdcb60c3268de5e132550c9fd21e1cd95",
+    "4d3f6eaefb6b1c143b9ec48a3115a7843ab8d3e6ddd4edc9676c6964767c8e5b",
+    "df59d36ac378585ef5f31b703522c36d4e67cfbae1245ce772191be1798198ef"
+  ],
+  "sourceIndices": [
+    0,
+    1,
+    2
+  ],
+  "durations_ms": [
+    420,
+    420,
+    420
+  ],
+  "loopPolicy": "cycle",
+  "events": [],
+  "selectionMethod": "manual-key-pose"
+}

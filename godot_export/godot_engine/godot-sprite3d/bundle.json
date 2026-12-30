@@ -1,0 +1,25 @@
+{
+  "schema": "generate2dsprite.godot_sprite3d_bundle.v1",
+  "default_action": "idle",
+  "world_height": 6.4,
+  "world_height_max_drift": 0.0,
+  "pixel_size": 0.01,
+  "pixel_size_max_drift": 0.0,
+  "actions": {
+    "idle": {
+      "contract": "action-idle.json",
+      "loop": true,
+      "clip": "idle"
+    },
+    "attack": {
+      "contract": "action-attack.json",
+      "loop": false,
+      "clip": "attack"
+    },
+    "hurt": {
+      "contract": "action-hurt.json",
+      "loop": false,
+      "clip": "hurt"
+    }
+  }
+}

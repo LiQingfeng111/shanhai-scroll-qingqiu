@@ -1,0 +1,50 @@
+{
+  "schema": "generate2dsprite.godot_sprite3d.v1",
+  "clip": "hurt",
+  "frame_size": [
+    768,
+    1024
+  ],
+  "output_origin": [
+    384.0,
+    960.0
+  ],
+  "sprite3d_offset": [
+    0.0,
+    448.0
+  ],
+  "reference_subject_height_px": 640.0,
+  "world_height": 6.4,
+  "recommended_pixel_size": 0.01,
+  "rendered_subject_height_world": 6.4,
+  "scale_source": "Godot default pixel size",
+  "billboard": "enabled",
+  "texture_filter": "linear",
+  "duration_ms": 140,
+  "fps": 7.142857142857143,
+  "frames": [
+    "frames/frame-006.png",
+    "frames/frame-007.png",
+    "frames/frame-008.png"
+  ],
+  "frame_sha256": [
+    "56cce2caf151d749d5b7130b00618a429f396ddb7b085b11fbea18f560e689d6",
+    "97c0ac616c1afbbde232cc0f9822b0ae252b27411056f90c779c0af50ddf10d4",
+    "64eeec6731d74f7e3b69eacf9946a63b49a6911d49b4e7364498389b60e44010"
+  ],
+  "durations_ms": [
+    110,
+    110,
+    200
+  ],
+  "loop": false,
+  "loop_policy": "oneshot",
+  "events_ms": [
+    {
+      "name": "hit",
+      "at_ms": 0,
+      "at": 0,
+      "position": 0
+    }
+  ]
+}

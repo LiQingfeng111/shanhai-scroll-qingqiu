@@ -1,0 +1,80 @@
+{
+  "schema": "video2dsprite.provenance.v1",
+  "tool": "engine_export.py",
+  "version": "1.2.1",
+  "params": {
+    "name": "qingqiu_fox_hurt",
+    "formats": [
+      "png"
+    ],
+    "maxSide": 384,
+    "cropUnion": false,
+    "fps": null,
+    "loopPolicy": "oneshot",
+    "tiers": [],
+    "resampler": "lanczos",
+    "pixelArt": false,
+    "key": [
+      255,
+      0,
+      255
+    ],
+    "keySource": "flag",
+    "allowKeyResidue": true,
+    "crfWebm": 28,
+    "crfPacked": 18,
+    "sourceSize": [
+      768,
+      1024
+    ],
+    "sourceAnchor": [
+      384.0,
+      960.0
+    ],
+    "actionPadding": null,
+    "tickExpansion": null,
+    "engineExport": "3.0.0"
+  },
+  "inputs": [
+    {
+      "path": "clean_000.png",
+      "sha256": "90ae8308d661a26e922047b34e24258652e686a30cabef6452f630c40d29ac26",
+      "bytes": 680444,
+      "role": "frame"
+    },
+    {
+      "path": "clean_001.png",
+      "sha256": "f6505f830122d76a1e0dc22387821f7245c72a9ab3233d59e3dbc7adec5a495a",
+      "bytes": 643701,
+      "role": "frame"
+    },
+    {
+      "path": "clean_002.png",
+      "sha256": "0a96e5f16686813d874d64d0333b92ca45c33c0f3ddbb089dacbb8f4c502f59b",
+      "bytes": 662881,
+      "role": "frame"
+    },
+    {
+      "path": "selection_hurt.json",
+      "sha256": "22cb3731826d7024a3e30ed9b2a5962ff2834a7fd05ee3f1cb94c81386255f5b",
+      "bytes": 728,
+      "role": "selection"
+    }
+  ],
+  "inputDigest": "d5de33812cddead048f5cc1ed932feeb3f20eaa8659055fb91d70f3b06257623",
+  "libraries": {
+    "forge_core": "1.2",
+    "forge_matte": "1.2",
+    "forge_av": "1"
+  },
+  "inputDirectory": "../clean_hurt",
+  "selection": {
+    "schema": "forge-frame-selection/v2",
+    "start": 0,
+    "endExclusive": 3,
+    "status": "accepted",
+    "method": null,
+    "loopPolicy": "oneshot",
+    "sha256": "22cb3731826d7024a3e30ed9b2a5962ff2834a7fd05ee3f1cb94c81386255f5b"
+  }
+}

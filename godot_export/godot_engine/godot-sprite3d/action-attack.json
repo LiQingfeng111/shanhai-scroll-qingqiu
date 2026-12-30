@@ -1,0 +1,50 @@
+{
+  "schema": "generate2dsprite.godot_sprite3d.v1",
+  "clip": "attack",
+  "frame_size": [
+    768,
+    1024
+  ],
+  "output_origin": [
+    384.0,
+    960.0
+  ],
+  "sprite3d_offset": [
+    0.0,
+    448.0
+  ],
+  "reference_subject_height_px": 640.0,
+  "world_height": 6.4,
+  "recommended_pixel_size": 0.01,
+  "rendered_subject_height_world": 6.4,
+  "scale_source": "Godot default pixel size",
+  "billboard": "enabled",
+  "texture_filter": "linear",
+  "duration_ms": 137,
+  "fps": 7.317073170731708,
+  "frames": [
+    "frames/frame-003.png",
+    "frames/frame-004.png",
+    "frames/frame-005.png"
+  ],
+  "frame_sha256": [
+    "fec933c0fbcdb0374cc4b591b80998ad6d00cc3f4009d9c91efd4fe197a462ac",
+    "ad6db68faa7f38d67b346b623cf8479f54d7a6c4be68157d8223a429c3572f97",
+    "b5e6224bea1f3bb260fb4a08fc895182f642e8f4f252c3a9746d36de4e61d38c"
+  ],
+  "durations_ms": [
+    120,
+    110,
+    180
+  ],
+  "loop": false,
+  "loop_policy": "oneshot",
+  "events_ms": [
+    {
+      "name": "impact",
+      "at_ms": 120,
+      "at": 1,
+      "position": 1
+    }
+  ]
+}

@@ -1,0 +1,157 @@
+[
+  {
+    "name": "cards/card_moon",
+    "status": "exists",
+    "detail": "E:\\桌面\\游戏\\shanhai-card-game\\art\\cards\\card_moon.png"
+  },
+  {
+    "name": "cards/card_ultimate",
+    "status": "exists",
+    "detail": "E:\\桌面\\游戏\\shanhai-card-game\\art\\cards\\card_ultimate.png"
+  },
+  {
+    "name": "cards/card_serpent",
+    "status": "exists",
+    "detail": "E:\\桌面\\游戏\\shanhai-card-game\\art\\cards\\card_serpent.png"
+  },
+  {
+    "name": "cards/card_bell",
+    "status": "exists",
+    "detail": "E:\\桌面\\游戏\\shanhai-card-game\\art\\cards\\card_bell.png"
+  },
+  {
+    "name": "cards/card_stone",
+    "status": "exists",
+    "detail": "E:\\桌面\\游戏\\shanhai-card-game\\art\\cards\\card_stone.png"
+  },
+  {
+    "name": "cards/card_scroll",
+    "status": "exists",
+    "detail": "E:\\桌面\\游戏\\shanhai-card-game\\art\\cards\\card_scroll.png"
+  },
+  {
+    "name": "cards/card_tiger",
+    "status": "exists",
+    "detail": "E:\\桌面\\游戏\\shanhai-card-game\\art\\cards\\card_tiger.png"
+  },
+  {
+    "name": "enemies/shanxiao",
+    "status": "exists",
+    "detail": "E:\\桌面\\游戏\\shanhai-card-game\\art\\enemies\\shanxiao.png"
+  },
+  {
+    "name": "enemies/zhikui",
+    "status": "exists",
+    "detail": "E:\\桌面\\游戏\\shanhai-card-game\\art\\enemies\\zhikui.png"
+  },
+  {
+    "name": "enemies/taotie",
+    "status": "exists",
+    "detail": "E:\\桌面\\游戏\\shanhai-card-game\\art\\enemies\\taotie.png"
+  },
+  {
+    "name": "enemies/hupo",
+    "status": "exists",
+    "detail": "E:\\桌面\\游戏\\shanhai-card-game\\art\\enemies\\hupo.png"
+  },
+  {
+    "name": "enemies/qingshe",
+    "status": "exists",
+    "detail": "E:\\桌面\\游戏\\shanhai-card-game\\art\\enemies\\qingshe.png"
+  },
+  {
+    "name": "enemies/hetong",
+    "status": "exists",
+    "detail": "E:\\桌面\\游戏\\shanhai-card-game\\art\\enemies\\hetong.png"
+  },
+  {
+    "name": "enemies/baigu",
+    "status": "exists",
+    "detail": "E:\\桌面\\游戏\\shanhai-card-game\\art\\enemies\\baigu.png"
+  },
+  {
+    "name": "enemies/jiaolong",
+    "status": "exists",
+    "detail": "E:\\桌面\\游戏\\shanhai-card-game\\art\\enemies\\jiaolong.png"
+  },
+  {
+    "name": "enemies/xingtian",
+    "status": "exists",
+    "detail": "E:\\桌面\\游戏\\shanhai-card-game\\art\\enemies\\xingtian.png"
+  },
+  {
+    "name": "enemies/tianbing",
+    "status": "exists",
+    "detail": "E:\\桌面\\游戏\\shanhai-card-game\\art\\enemies\\tianbing.png"
+  },
+  {
+    "name": "enemies/xiangliu",
+    "status": "exists",
+    "detail": "E:\\桌面\\游戏\\shanhai-card-game\\art\\enemies\\xiangliu.png"
+  },
+  {
+    "name": "enemies/wanghu",
+    "status": "exists",
+    "detail": "E:\\桌面\\游戏\\shanhai-card-game\\art\\enemies\\wanghu.png"
+  },
+  {
+    "name": "backgrounds/act1",
+    "status": "exists",
+    "detail": "E:\\桌面\\游戏\\shanhai-card-game\\art\\backgrounds\\act1.png"
+  },
+  {
+    "name": "backgrounds/act2",
+    "status": "exists",
+    "detail": "E:\\桌面\\游戏\\shanhai-card-game\\art\\backgrounds\\act2.png"
+  },
+  {
+    "name": "backgrounds/act3",
+    "status": "exists",
+    "detail": "E:\\桌面\\游戏\\shanhai-card-game\\art\\backgrounds\\act3.png"
+  },
+  {
+    "name": "hero_frames/idle_1",
+    "status": "exists",
+    "detail": "E:\\桌面\\游戏\\shanhai-card-game\\art\\hero_frames\\idle_1.png"
+  },
+  {
+    "name": "hero_frames/attack_1",
+    "status": "exists",
+    "detail": "E:\\桌面\\游戏\\shanhai-card-game\\art\\hero_frames\\attack_1.png"
+  },
+  {
+    "name": "hero_frames/idle_2",
+    "status": "exists",
+    "detail": "E:\\桌面\\游戏\\shanhai-card-game\\art\\hero_frames\\idle_2.png"
+  },
+  {
+    "name": "hero_frames/attack_3",
+    "status": "exists",
+    "detail": "E:\\桌面\\游戏\\shanhai-card-game\\art\\hero_frames\\attack_3.png"
+  },
+  {
+    "name": "hero_frames/hurt_1",
+    "status": "exists",
+    "detail": "E:\\桌面\\游戏\\shanhai-card-game\\art\\hero_frames\\hurt_1.png"
+  },
+  {
+    "name": "hero_frames/hurt_2",
+    "status": "exists",
+    "detail": "E:\\桌面\\游戏\\shanhai-card-game\\art\\hero_frames\\hurt_2.png"
+  },
+  {
+    "name": "hero_frames/hurt_3",
+    "status": "exists",
+    "detail": "E:\\桌面\\游戏\\shanhai-card-game\\art\\hero_frames\\hurt_3.png"
+  },
+  {
+    "name": "hero_frames/attack_2",
+    "status": "FAIL",
+    "detail": "error: hero_frames_attack_2 already exists; choose a new --out-dir"
+  },
+  {
+    "name": "hero_frames/idle_3",
+    "status": "FAIL",
+    "detail": "error: hero_frames_idle_3 already exists; choose a new --out-dir"
+  }
+]

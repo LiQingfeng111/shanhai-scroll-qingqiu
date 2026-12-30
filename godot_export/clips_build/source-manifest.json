@@ -1,0 +1,112 @@
+{
+  "schema": "generate2dsprite.animation_clips.v2",
+  "frames": [
+    {
+      "name": "idle_1",
+      "file": "frames/idle_1.png"
+    },
+    {
+      "name": "idle_2",
+      "file": "frames/idle_2.png"
+    },
+    {
+      "name": "idle_3",
+      "file": "frames/idle_3.png"
+    },
+    {
+      "name": "attack_1",
+      "file": "frames/attack_1.png"
+    },
+    {
+      "name": "attack_2",
+      "file": "frames/attack_2.png"
+    },
+    {
+      "name": "attack_3",
+      "file": "frames/attack_3.png"
+    },
+    {
+      "name": "hurt_1",
+      "file": "frames/hurt_1.png"
+    },
+    {
+      "name": "hurt_2",
+      "file": "frames/hurt_2.png"
+    },
+    {
+      "name": "hurt_3",
+      "file": "frames/hurt_3.png"
+    }
+  ],
+  "anchor_px": [
+    384,
+    960
+  ],
+  "clips": {
+    "idle": {
+      "frames": [
+        "idle_1",
+        "idle_2",
+        "idle_3"
+      ],
+      "duration_ms": [
+        420,
+        420,
+        420
+      ],
+      "loop_policy": "cycle",
+      "events": [],
+      "role": "player"
+    },
+    "attack": {
+      "frames": [
+        "attack_1",
+        "attack_2",
+        "attack_3"
+      ],
+      "duration_ms": [
+        120,
+        110,
+        180
+      ],
+      "loop_policy": "oneshot",
+      "events": [
+        {
+          "at": 1,
+          "name": "impact"
+        }
+      ],
+      "role": "player"
+    },
+    "hurt": {
+      "frames": [
+        "hurt_1",
+        "hurt_2",
+        "hurt_3"
+      ],
+      "duration_ms": [
+        110,
+        110,
+        200
+      ],
+      "loop_policy": "oneshot",
+      "events": [
+        {
+          "at": 0,
+          "name": "hit"
+        }
+      ],
+      "role": "player"
+    }
+  },
+  "states": {
+    "idle": "idle",
+    "move": "idle",
+    "attack": "attack",
+    "hurt": "hurt"
+  },
+  "art_source": "api",
+  "body_height_px": 640,
+  "sampling": "linear",
+  "pixel_art": false
+}

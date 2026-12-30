@@ -1,0 +1,13 @@
+# 生成中间产物
+art/generated/
+art/prompts/
+art/route_test/
+art/route_test_prompt.txt
+.forge/
+preview/
+www/
+node_modules/
+android/
+*.miora
+.DS_Store
+Thumbs.db
