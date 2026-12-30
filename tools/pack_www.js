@@ -4,7 +4,7 @@ const fs = require('fs');
 const path = require('path');
 const ROOT = path.resolve(__dirname, '..');
 const OUT = path.join(ROOT, 'www');
-const FILES = ['index.html', 'css/style.css', 'js/data.js', 'js/map.js', 'js/engine.js', 'js/ui.js', 'js/main.js'];
+const FILES = ['index.html', 'css/style.css', 'js/data.js', 'js/map.js', 'js/meta.js', 'js/engine.js', 'js/ui.js', 'js/main.js'];
 const DIRS = ['art/cards', 'art/enemies', 'art/backgrounds', 'art/hero_frames'];
 const EXTRA = ['art/route_test2/generated.png'];
 

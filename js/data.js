@@ -136,6 +136,37 @@
       vals: [V(12, 16), V(6, 9)], text: v => `回复 ${v(0)} 点生命，获得 ${v(1)} 点护甲。消耗。`,
       play: (ctx, v) => { ctx.heal(v(0)); ctx.block(v(1)); } }),
 
+    // 扩展流派牌（灼烧 / 护甲 / 灵犀 / 诅咒配合）
+    C({ id: 'ember_mark', name: '余烬印', type: 'skill', rarity: 'common', cost: 0, target: 'enemy', art: 'card_foxfire',
+      vals: [V(2, 3), V(3, 4)], text: v => `施加 ${v(0)} 层灼烧；若目标已有灼烧，再施加 ${v(1)} 层。`,
+      play: (ctx, v) => { const had = ctx.target.statuses.burn || 0; ctx.status(ctx.target, 'burn', v(0) + (had ? v(1) : 0)); } }),
+    C({ id: 'ash_bloom', name: '烬生花', type: 'attack', rarity: 'uncommon', cost: 1, target: 'enemy', art: 'card_foxfire',
+      vals: [V(5, 7), V(2, 3)], text: v => `造成 ${v(0)} 点伤害；若目标有灼烧，额外造成 ${v(1)} 点并抽 1 张牌。`,
+      play: (ctx, v) => { ctx.deal(ctx.target, v(0)); if (ctx.target.statuses.burn) { ctx.deal(ctx.target, v(1)); ctx.draw(1); } } }),
+    C({ id: 'turtle_shell', name: '玄甲诀', type: 'skill', rarity: 'common', cost: 1, target: 'self', art: 'card_ward',
+      vals: [V(4, 6), V(2, 3)], text: v => `获得 ${v(0)} 点护甲，并获得 ${v(1)} 层灵巧。`,
+      play: (ctx, v) => { ctx.block(v(0)); ctx.status(ctx.B.player, 'dexterity', v(1)); } }),
+    C({ id: 'iron_bulwark', name: '不动山', type: 'power', rarity: 'rare', cost: 2, target: 'self', art: 'card_stone',
+      vals: [V(3, 5)], text: v => `每回合开始时获得 ${v(0)} 点护甲。`,
+      play: (ctx, v) => { ctx.B.player.powers.ironBulwark = (ctx.B.player.powers.ironBulwark || 0) + v(0); } }),
+    C({ id: 'spirit_surge', name: '灵犀贯日', type: 'attack', rarity: 'uncommon', cost: 2, target: 'enemy', art: 'card_tiger',
+      vals: [V(9, 12), V(2, 3)], text: v => `造成 ${v(0)} 点伤害，获得 ${v(1)} 层灵犀。`,
+      play: (ctx, v) => { ctx.deal(ctx.target, v(0)); ctx.status(ctx.B.player, 'strength', v(1)); } }),
+    C({ id: 'purge_ritual', name: '净符', type: 'skill', rarity: 'common', cost: 1, target: 'self', art: 'card_talisman', exhaust: true,
+      vals: [V(8, 12)], text: v => `消耗手牌中全部诅咒牌，每消耗 1 张获得 ${v(0)} 点护甲并抽 1 张牌。`,
+      play: (ctx, v) => {
+        const B = ctx.B, curses = B.hand.filter(c => G.CARD_MAP[c.id].type === 'curse');
+        B.hand = B.hand.filter(c => G.CARD_MAP[c.id].type !== 'curse');
+        B.exhaustPile.push(...curses);
+        if (curses.length) { ctx.block(curses.length * v(0)); ctx.draw(curses.length); }
+      } }),
+    C({ id: 'fox_moon_dance', name: '月狐舞', type: 'skill', rarity: 'rare', cost: 1, target: 'self', art: 'card_ultimate',
+      vals: [V(2, 3)], text: v => `获得 ${v(0)} 点灵力，抽 ${v(1)} 张牌，本回合下一张攻击牌伤害 +4。`,
+      play: (ctx, v) => { ctx.energy(v(0)); ctx.draw(v(1)); ctx.B.player.nextAttackBonus += 4; } }),
+    C({ id: 'cinder_wave', name: '烬浪', type: 'attack', rarity: 'rare', cost: 2, target: 'all', art: 'card_foxfire',
+      vals: [V(6, 9), V(4, 6)], text: v => `对所有敌人造成 ${v(0)} 点伤害并施加 ${v(1)} 层灼烧。`,
+      play: (ctx, v) => ctx.aoe(e => { ctx.deal(e, v(0)); ctx.status(e, 'burn', v(1)); }) }),
+
     // 诅咒 / 状态
     C({ id: 'karma', name: '业障', type: 'curse', rarity: 'curse', cost: -1, target: 'none', art: 'card_mist', ethereal: false,
       text: () => `无法打出。回合结束时失去 1 点生命。`, play: () => {} }),
@@ -160,7 +191,10 @@
     qingqiu_illusion: 'card_mist', fox_blessing: 'card_ultimate',
     blazing_foxfire: 'card_foxfire', all_return: 'card_ward',
     undying_tail: 'card_moon', skin_rebirth: 'card_moon',
-    karma: 'card_mist', wither: 'card_serpent', delusion: 'card_mist'
+    karma: 'card_mist', wither: 'card_serpent', delusion: 'card_mist',
+    ember_mark: 'card_foxfire', ash_bloom: 'card_foxfire', turtle_shell: 'card_ward',
+    iron_bulwark: 'card_stone', spirit_surge: 'card_tiger', purge_ritual: 'card_talisman',
+    fox_moon_dance: 'card_ultimate', cinder_wave: 'card_foxfire'
   };
   GAME.STARTER_DECK = [
     'tail_strike', 'tail_strike', 'tail_strike', 'tail_strike', 'tail_strike',
@@ -295,7 +329,15 @@
     { id: 'celestial_pattern', name: '天狐纹', desc: '每场战斗第一回合获得 2 层灵犀。', price: 175,
       hook: 'battleStart', apply: ({ B }) => { B.player.statuses.strength = (B.player.statuses.strength || 0) + 2; } },
     { id: 'ink_brush', name: '墨笔', desc: '每回合打出的第 4 张牌造成 4 点随机伤害。', price: 150,
-      hook: 'cardPlayed', apply: ({ B }) => (B.cardsPlayedThisTurn === 4) ? 'ink4' : null }
+      hook: 'cardPlayed', apply: ({ B }) => (B.cardsPlayedThisTurn === 4) ? 'ink4' : null },
+    { id: 'fox_bell', name: '青丘银铃', desc: '每回合打出第 3 张牌时抽 1 张牌。', price: 165,
+      hook: 'cardPlayed', apply: ({ B }) => (B.cardsPlayedThisTurn === 3) ? 'draw1' : null },
+    { id: 'charcoal_stone', name: '烬石', desc: '每场战斗开始时给所有敌人施加 2 层灼烧。', price: 175,
+      hook: 'battleStart', apply: ({ B, run, G }) => { for (const e of B.enemies) G.applyStatus(B, run, e, 'burn', 2); return 0; } },
+    { id: 'jade_armor', name: '古玉甲', desc: '每场战斗开始时获得 8 点护甲。', price: 160,
+      hook: 'battleStart', apply: ({ B }) => { B.firstTurnBlock += 8; return 0; } },
+    { id: 'merchant_seal', name: '市印', desc: '商店所有价格降低 12%，与古铜铃可叠加。', price: 145,
+      hook: 'shopPrice', apply: () => 0.88 }
   ];
   GAME.RELIC_MAP = Object.fromEntries(GAME.RELICS.map(r => [r.id, r]));
 
@@ -356,6 +398,48 @@
         { label: '换一张「画皮幻术」', desc: '将 1 张初始牌替换为「画皮幻术」', effect: (G, run) => G.openTransformCard(run, 'skin_illusion') },
         { label: '买一缕朱砂灵光', desc: '金币 -50，获得 1 层永久灵犀（本局所有战斗）', effect: (G, run) => { if (run.gold >= 50) { run.gold -= 50; run.permanentStrength = (run.permanentStrength || 0) + 1; G.toast('永久灵犀 +1'); } else G.toast('金币不足'); } },
         { label: '推门离开', desc: '无事发生', effect: () => {} }
+      ] },
+    { id: 'fox_lanterns', title: '千灯夜', art: 'card_moon',
+      text: '山道上浮起数百盏狐灯，灯焰里映着你曾用过的符牌。灯影低语：舍一分旧力，换一分新机。',
+      choices: [
+        { label: '以一张牌换一张稀有牌', desc: '移除 1 张牌并获得 1 张随机稀有牌', effect: (G, run) => G.openRemoveCard(run, G.randomCard(run, 'rare')) },
+        { label: '追灯而行', desc: '获得 1 件随机遗物，失去 6 点生命', effect: (G, run) => { G.hurtPlayer(run, 6); G.gainRandomRelic(run); } },
+        { label: '静静看灯熄灭', desc: '回复 10 点生命', effect: (G, run) => { run.hp = Math.min(run.maxHp, run.hp + 10); } }
+      ] },
+    { id: 'ink_pond', title: '墨池', art: 'card_scroll',
+      text: '一潭浓墨静止如镜，池中浮着半截写满灼烧符文的卷轴。',
+      choices: [
+        { label: '蘸墨书符', desc: '获得「余烬印」与「烬生花」', effect: (G, run) => { G.addCard(run, 'ember_mark'); G.addCard(run, 'ash_bloom'); } },
+        { label: '洗去一身业障', desc: '移除牌组中全部诅咒牌', effect: (G, run) => G.purifyCurses(run) },
+        { label: '绕过墨池', desc: '获得 35 金币', effect: (G, run) => { run.gold += 35; } }
+      ] },
+    { id: 'bone_bridge', title: '白骨桥', art: 'backgrounds/act2',
+      text: '枯骨搭成的长桥横跨黑水，桥头坐着一名无面摆渡人，只收「记忆」作渡资。',
+      choices: [
+        { label: '交出一张牌渡桥', desc: '移除 1 张牌，最大生命 +8', effect: (G, run) => G.openRemoveCard(run, null, () => { run.maxHp += 8; run.hp += 8; }) },
+        { label: '付 50 金币', desc: '金币 -50，回复 18 生命', effect: (G, run) => { if (run.gold >= 50) { run.gold -= 50; run.hp = Math.min(run.maxHp, run.hp + 18); } else G.toast('金币不足'); } },
+        { label: '涉水强行通过', desc: '失去 9 生命，获得 55 金币', effect: (G, run) => { G.hurtPlayer(run, 9); run.gold += 55; } }
+      ] },
+    { id: 'mirror_altar', title: '镜坛', art: 'card_ultimate',
+      text: '青铜古镜立在高台，镜中不是你的倒影，而是九尾尽展的另一种可能。',
+      choices: [
+        { label: '凝视镜中法相', desc: '获得「九尾天狐」', effect: (G, run) => G.addCard(run, 'nine_tailed_avatar') },
+        { label: '以指划破镜面', desc: '失去 7 生命，获得 1 件随机遗物', effect: (G, run) => { G.hurtPlayer(run, 7); G.gainRandomRelic(run); } },
+        { label: '不视不语', desc: '升级 1 张牌', effect: (G, run) => G.openUpgradeCard(run) }
+      ] },
+    { id: 'wandering_smith', title: '流火铁匠', art: 'card_stone',
+      text: '一名独臂铁匠在崖边锻打狐骨，火星落进雪里，竟化作一枚枚温热的符钉。',
+      choices: [
+        { label: '花 60 金币淬炼一张牌', desc: '金币 -60，升级 1 张牌', effect: (G, run) => { if (run.gold >= 60) { run.gold -= 60; G.openUpgradeCard(run); } else G.toast('金币不足'); } },
+        { label: '帮他拉风箱', desc: '获得「不动山」', effect: (G, run) => G.addCard(run, 'iron_bulwark') },
+        { label: '讨一壶热酒', desc: '回复 12 生命', effect: (G, run) => { run.hp = Math.min(run.maxHp, run.hp + 12); } }
+      ] },
+    { id: 'cursed_peddler', title: '怨集市', art: 'card_mist',
+      text: '雾里的小摊只收诅咒作价，摊主笑得温柔，货却件件烫手。',
+      choices: [
+        { label: '以业障换宝', desc: '获得 1 张「业障」与 1 件随机遗物', effect: (G, run) => { G.addCard(run, 'karma'); G.gainRandomRelic(run); } },
+        { label: '买「净符」', desc: '金币 -45，获得「净符」', effect: (G, run) => { if (run.gold >= 45) { run.gold -= 45; G.addCard(run, 'purge_ritual'); } else G.toast('金币不足'); } },
+        { label: '快步离开', desc: '无事发生', effect: () => {} }
       ] }
   ];
 

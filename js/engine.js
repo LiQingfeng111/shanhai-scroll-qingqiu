@@ -16,6 +16,7 @@
   }
 
   function relicHook(run, hook, ctx) {
+    ctx.G = G;
     let bonus = 0;
     for (const rid of run.relics) {
       const rel = G.RELIC_MAP[rid];
@@ -29,52 +30,64 @@
   }
   G.relicHook = relicHook;
 
-  function makeEnemy(def, r, index) {
-    const hp = def.hp[0] + (def.hp[1] > def.hp[0] ? Math.floor(r() * (def.hp[1] - def.hp[0] + 1)) : 0);
+  function makeEnemy(def, r, index, hpMul, dmgBonus) {
+    const base = def.hp[0] + (def.hp[1] > def.hp[0] ? Math.floor(r() * (def.hp[1] - def.hp[0] + 1)) : 0);
+    const hp = Math.max(1, Math.round(base * (hpMul || 1)));
     return {
       uid: 'e' + index + '_' + def.id, id: def.id, name: def.name, art: def.art,
       hp, maxHp: hp, block: 0, statuses: {}, moveIndex: Math.floor(r() * def.moves.length),
-      intent: null, tier: def.tier, dead: false
+      intent: null, tier: def.tier, dmgBonus: dmgBonus || 0, dead: false
     };
   }
 
   function chooseIntent(B, enemy, r) {
     const def = G.ENEMY_MAP[enemy.id];
-    // 非首回合可随血量追加强度
     const move = def.moves[enemy.moveIndex % def.moves.length];
     enemy.moveIndex++;
     enemy.intent = Object.assign({}, move);
     if (move.damage) {
       const str = enemy.statuses.strength || 0;
       const weak = enemy.statuses.weak ? 0.75 : 1;
-      enemy.intent.damageShown = Math.max(0, Math.floor((move.damage + str) * weak));
+      const vuln = B.player.statuses.vulnerable ? 1.5 : 1;
+      enemy.intent.damageShown = Math.max(0, Math.floor((move.damage + str + enemy.dmgBonus) * weak * vuln));
     }
   }
 
   G.createBattle = function (run, opts = {}) {
     const r = G.rng(run.seed + run.act * 100003 + run.floor * 7919 + (opts.salt || 0));
-    const info = G.ACT_INFO[run.act - 1];
+    const info = G.ACT_INFO[run.mode === 'endless' ? ((run.floor - 1) % 3) : (run.act - 1)];
     let enemyDefs = [];
     const tier = opts.forceTier || opts.nodeType;
-    if (tier === 'boss') enemyDefs = [G.ENEMY_MAP[info.boss]];
-    else if (tier === 'elite') enemyDefs = [G.ENEMY_MAP[info.elite]];
+    if (tier === 'boss') {
+      const bossDef = run.mode === 'endless' ? G.ENEMY_MAP[G.ACT_INFO[(Math.floor(run.floor / 10) - 1) % 3].boss] : G.ENEMY_MAP[info.boss];
+      enemyDefs = [bossDef];
+    } else if (tier === 'elite') enemyDefs = [G.ENEMY_MAP[info.elite]];
     else {
-      const n = run.act === 1 && run.floor < 3 ? 1 : (r() < 0.42 ? 2 : 1);
+      const n = (run.act === 1 && run.floor < 3 && run.mode !== 'endless') ? 1 : (r() < 0.42 ? 2 : 1);
       for (let i = 0; i < n; i++) enemyDefs.push(G.ENEMY_MAP[G.pick(info.pool, r)]);
+    }
+    const tierCfg = (G.META && G.META.TIER_MAP[run.tier]) || G.META.TIERS[0];
+    let hpMul = tierCfg.hpMul * (run.enemyHpMul || 1) * ((G.META.hook(run, 'enemyHp', { run }) || 1));
+    let dmgBonus = tierCfg.dmgBonus + (run.enemyDmgBonus || 0) + Math.round(G.META.hook(run, 'enemyAttack', { run }));
+    if (run.mode === 'endless') {
+      hpMul *= 1 + run.floor * 0.085;
+      dmgBonus += Math.floor(run.floor / 5);
     }
     const B = {
       nodeType: opts.nodeType || 'battle',
       eventRewardGold: opts.rewardGold || 0,
-      enemies: enemyDefs.map((d, i) => makeEnemy(d, r, i)),
+      enemies: enemyDefs.map((d, i) => makeEnemy(d, r, i, hpMul, dmgBonus)),
       turn: 0, energy: C.START_ENERGY, maxEnergy: C.START_ENERGY,
       drawPile: shuffle(run.deck.map((spec, i) => G.inst(spec, i)), r),
       hand: [], discardPile: [], exhaustPile: [],
-      player: { block: 0, statuses: { strength: run.permanentStrength || 0 }, powers: {}, nextAttackBonus: 0 },
-      extraDrawFirstTurn: 0, cardsPlayedThisTurn: 0, playerDamagedThisTurn: false,
+      player: { block: 0, statuses: { strength: run.permanentStrength || 0 }, powers: {}, nextAttackBonus: 0, firstAttackBonus: 0 },
+      extraDrawFirstTurn: 0, firstTurnBlock: 0, cardsPlayedThisTurn: 0, playerDamagedThisTurn: false,
       firstAttackUsed: false, firstZeroCostUsed: false, firstDebuffUsed: false,
       log: [], phase: 'player', cardSeq: 1000, result: null
     };
+    if (global.SHANHAI && global.SHANHAI.state) global.SHANHAI.state._battleLog = B.log;
     relicHook(run, 'battleStart', { B, run, actions: [] });
+    G.META.hook(run, 'battleStart', { B, run, r, actions: [] });
     for (const e of B.enemies) chooseIntent(B, e, r);
     G.startTurn(B, run, r);
     return B;
@@ -85,16 +98,25 @@
     B.phase = 'player';
     B.energy = B.maxEnergy + (B.player.powers.undyingTail || 0);
     B.player.block = 0;
+    if (B.turn === 1 && B.firstTurnBlock) {
+      B.player.block += B.firstTurnBlock;
+      G.FX.block('player', B.firstTurnBlock);
+    }
     B.playerDamagedThisTurn = false;
     B.cardsPlayedThisTurn = 0;
     B.firstAttackUsed = false;
     B.firstZeroCostUsed = false;
     B.firstDebuffUsed = false;
     B.player.nextAttackBonus = 0;
+    B.energy += G.META.hook(run, 'turnStart', { B, run, actions: [] });
     relicHook(run, 'turnStart', { B, run, actions: [] });
     if (B.player.powers.tailForm) {
       B.player.block += B.player.powers.tailForm;
       G.FX.block('player', B.player.powers.tailForm);
+    }
+    if (B.player.powers.ironBulwark) {
+      B.player.block += B.player.powers.ironBulwark;
+      G.FX.block('player', B.player.powers.ironBulwark);
     }
     // 玩家蚀毒
     const poison = B.player.statuses.poison || 0;
@@ -127,7 +149,10 @@
     if (defender.statuses.vulnerable) dmg *= 1.5;
     if (attacker === B.player) {
       dmg += B.player.nextAttackBonus || 0;
-      dmg += relicHook(run, 'attackDamage', { B, run, attacker, defender });
+      dmg += relicHook(run, 'attackDamage', { B, run, attacker, defender, target: defender });
+      dmg += G.META.hook(run, 'attackDamage', { B, run, attacker, defender, target: defender });
+    } else {
+      dmg += attacker.dmgBonus || 0;
     }
     return Math.max(0, Math.floor(dmg));
   }
@@ -162,7 +187,11 @@
   G.applyStatus = function (B, run, target, key, n, firstThisTurn = false) {
     if (!n || n <= 0) return;
     let extra = 0;
-    if (target !== B.player) extra = relicHook(run, 'statusApplied', { B, run, key, target, firstThisTurn });
+    if (target !== B.player) {
+      extra = relicHook(run, 'statusApplied', { B, run, key, target, firstThisTurn });
+      extra += G.META.hook(run, 'statusApplied', { B, run, key, target, firstThisTurn });
+      if (key === 'burn' && G.state && G.state.profile) G.state.profile.totalBurnApplied += extra;
+    }
     const total = n + extra;
     if (key === 'delusion_card') {
       for (let i = 0; i < total; i++) B.discardPile.push({ uid: 'curse' + (B.cardSeq++), id: 'delusion', upgraded: false });
@@ -224,6 +253,10 @@
     if (['vulnerable', 'weak'].some(k => G.cardText(card).includes(C.STATUS_META[k].name))) B.firstDebuffUsed = true;
 
     G.FX.log(`打出「${def.name}${card.upgraded ? '+' : ''}」`);
+    if (def.type === 'attack' && B.player.firstAttackBonus) {
+      B.player.nextAttackBonus += B.player.firstAttackBonus;
+      B.player.firstAttackBonus = 0;
+    }
     const execute = () => {
       const ctx = makeContext(B, run, card, target);
       def.play(ctx, v);
@@ -238,6 +271,11 @@
     // 遗物钩子
     const actions = [];
     relicHook(run, 'cardPlayed', { B, run, card: def, firstZeroCost: B.firstZeroCostUsed && B.cardsPlayedThisTurn === 1, actions });
+    G.META.hook(run, 'cardPlayed', { B, run, card: def, actions });
+    if (actions.includes('resonance6')) {
+      const alive = B.enemies.filter(e => !e.dead);
+      if (alive.length) G.damageEnemy(B, run, G.pick(alive, G.rng(run.seed + B.turn * 97 + B.cardSeq)), 6, { trueDamage: true });
+    }
     if (actions.includes('draw1')) G.drawCards(B, run, 1);
     if (actions.includes('ink4')) {
       const alive = B.enemies.filter(e => !e.dead);
@@ -309,6 +347,7 @@
       if (c.id === 'karma') { G.damagePlayer(B, run, 1, true); G.FX.log('业障：失去 1 生命'); }
       if (c.id === 'wither') { B.hand.splice(i, 1); B.exhaustPile.push(c); G.FX.log('枯灵：已消耗'); }
     }
+    G.META.hook(run, 'turnEnd', { B, run, actions: [] });
     relicHook(run, 'turnEnd', { B, run, actions: [] });
     if (B.player.powers.illusion) {
       for (const e of B.enemies) if (!e.dead) G.applyStatus(B, run, e, 'burn', B.player.powers.illusion);
