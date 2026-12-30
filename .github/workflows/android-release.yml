@@ -49,6 +49,9 @@ jobs:
       - name: Generate hero launcher icons
         run: python tools/make_app_icon.py --android android/app/src/main/res
 
+      - name: Lock portrait orientation
+        run: python tools/lock_portrait.py android/app/src/main/AndroidManifest.xml
+
       - name: Build debug APK
         run: cd android && ./gradlew assembleDebug --no-daemon
 
