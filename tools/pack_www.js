@@ -6,7 +6,7 @@ const ROOT = path.resolve(__dirname, '..');
 const OUT = path.join(ROOT, 'www');
 const FILES = ['index.html', 'css/style.css', 'js/data.js', 'js/map.js', 'js/meta.js', 'js/engine.js', 'js/ui.js', 'js/main.js'];
 const DIRS = ['art/cards', 'art/enemies', 'art/backgrounds', 'art/hero_frames', 'art/icons/light', 'art/icons/dark', 'art/icons/cinnabar'];
-const EXTRA = ['art/route_test2/generated.png', 'art/icons/CREDITS.md'];
+const EXTRA = ['art/route_test2/generated.png', 'art/icons/CREDITS.md', 'art/app_icon/favicon.png', 'art/app_icon/icon.png'];
 
 function copyFile(rel) {
   const src = path.join(ROOT, rel);
